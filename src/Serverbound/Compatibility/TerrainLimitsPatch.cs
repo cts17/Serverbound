@@ -62,7 +62,7 @@ namespace Serverbound.Compatibility
             var harmony = new Harmony(Owner);
             try
             {
-                Guard.Build(typeof(ZNet).Assembly, ExpectedBuilds.Server);
+                Guard.GameBuild(ExpectedBuilds.Server);
                 Guard.Build(vendor, ExpectedBuilds.HeightmapUnlimited);
                 Type main = Guard.Type(vendor, "Digitalroot.HeightmapUnlimitedJvL.Main");
                 Type group = Guard.Type(vendor, "Digitalroot.HeightmapUnlimitedJvL.Patch+PatchTerrainComp");

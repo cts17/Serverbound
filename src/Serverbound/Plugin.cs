@@ -52,13 +52,14 @@ namespace Serverbound
 			logger = Logger;
 
 			Configuration.Load(Config);
+			Guard.StrictGameBuild = Configuration.strictGameBuild.Value;
 			CompatibilityInstaller.Info = message => Logger.LogInfo(message);
 			CompatibilityInstaller.Warning = message => Logger.LogWarning(message);
 			CompatibilityInstaller.Error = message => Logger.LogError(message);
 			try
 			{
 				CompatibilityInstaller.CheckInstallation(Resolve, VersionOf, IsDedicated());
-				Guard.Build(typeof(ZNet).Assembly, IsDedicated() ? ExpectedBuilds.Server : ExpectedBuilds.Valheim);
+				Guard.GameBuild(IsDedicated() ? ExpectedBuilds.Server : ExpectedBuilds.Valheim);
 			}
 			catch (Exception error)
 			{
@@ -105,6 +106,7 @@ namespace Serverbound
 			availableFeatures.AddFeature(new Features.StationRange());
 			availableFeatures.AddFeature(new Features.ServerSmoke());
 			availableFeatures.AddFeature(new Features.HandedOverFires());
+			availableFeatures.AddFeature(new Features.AntiSting());
 
 			PatchRequirements patchRequirements = new PatchRequirements();
 			patchRequirements.AddRequirement(new PatchRequirement.DebugBuild());

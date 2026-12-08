@@ -80,7 +80,7 @@ namespace Serverbound.Compatibility
                 }
                 core = true;
                 
-                Guard.Build(typeof(ZNet).Assembly, ExpectedBuilds.Server);
+                Guard.GameBuild(ExpectedBuilds.Server);
                 var hooks = new List<(MethodBase Target, Patch Hook, HarmonyPatchType Kind)>();
                 (MethodInfo Target, MethodInfo Hook)? missingCompat = null;
                 if (vpo != null)

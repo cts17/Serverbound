@@ -10,7 +10,7 @@ internal static class InstallationTests
 {
     internal static void Run(Action<string, Action> test)
     {
-        test("selected game build passes its role guard", () => Guard.Build(typeof(ZNet).Assembly,
+        test("selected game build passes its role guard", () => Guard.GameBuild(
             Environment.GetEnvironmentVariable("SERVERBOUND_TEST_MODE") == "server" ? ExpectedBuilds.Server : ExpectedBuilds.Valheim));
         test("Serverbound identity is independent and predecessor loading is incompatible", () =>
         {

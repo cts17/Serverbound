@@ -74,8 +74,15 @@ namespace Serverbound.Compatibility
                 return;
             }
             Guard.Build(skills, ExpectedBuilds.ImpactfulSkills);
-            try { Guard.Build(typeof(ZNet).Assembly, ExpectedBuilds.Valheim); server = false; }
-            catch (NotSupportedException) { Guard.Build(typeof(ZNet).Assembly, ExpectedBuilds.Server); server = true; }
+            Assembly game = typeof(ZNet).Assembly;
+            if (Guard.Matches(game, ExpectedBuilds.Valheim)) server = false;
+            else if (Guard.Matches(game, ExpectedBuilds.Server)) server = true;
+            else
+            {
+                // An unaudited build: ask the game which side this is. Throws only with StrictGameBuild.
+                server = Plugin.IsDedicated();
+                Guard.GameBuild(game, server ? ExpectedBuilds.Server : ExpectedBuilds.Valheim);
+            }
             if (server && !SimulationPatch.CoreActive())
             {
                 CompatibilityInstaller.Info("OwnerSkills: dedicated Core absent; inactive on server.");

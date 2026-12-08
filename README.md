@@ -24,7 +24,7 @@ The new assembly and namespace are `Serverbound`; the plugin GUID is `org.server
 
 ## Supported builds
 
-Serverbound accepts Valheim 1.0.16, 1.0.17, 1.0.20, 1.0.21, and 1.0.32 Windows client and Windows/Linux dedicated assemblies. It rejects any other build.
+Serverbound was audited on Valheim 1.0.16, 1.0.17, 1.0.20, 1.0.21, and 1.0.32 Windows client and Windows/Linux dedicated assemblies. On any other game build it logs a warning and runs; simulation still switches itself off if a required patch fails to apply, and the vanilla drift check reports replaced methods that changed. Set `Compatibility / StrictGameBuild=true` to refuse unaudited game builds instead. Integrated mods are always checked against their exact verified builds.
 
 ## Verified supported mods
 
@@ -87,12 +87,15 @@ Settings are local, are not synchronized, and require a restart. The generated c
 | Server / UnityJobWorkers | 8 | Worker-count cap. Zero leaves the count alone. |
 | Networking / Enabled | true | Queue and Steam send-rate settings. Each one is skipped if another mod already sets it. |
 | Networking / QueueSizeKB | 48 | Per-peer queued world data. Larger queues can increase latency. |
+| Compatibility / StrictGameBuild | false | Refuse unaudited Valheim builds. Off: warn and run. |
+| Fixes / AntiSting | true | Creatures flee a player under a drink that repels them, such as Deathsquitos and the Anti-Sting Concoction. |
 
 Serverbound leaves world sending, the send queue limit and the Steam send rate alone if another mod already changes them, and the log says which of its settings were skipped. Choose one owner for any other overlapping simulation settings.
 
 ## Troubleshooting
 
-- `REJECTED BUILD/INSTALLATION`: check game/mod builds against the supported versions and remove predecessor DLLs. Do not bypass guards.
+- `REJECTED BUILD/INSTALLATION`: check mod builds against the supported versions and remove predecessor DLLs. With `StrictGameBuild=true`, an unaudited game build is also rejected.
+- `build ... is not one Serverbound was audited on`: the game updated. Serverbound keeps running; check for `Core: NOT APPLIED`, `Simulation: DISABLED`, or vanilla drift warnings before trusting it.
 - `Simulation: DISABLED`: fix the reported takeover mismatch and restart. Stop the server if rollback reports hooks still installed.
 - `TerrainLimits: NOT APPLIED`: the server still limits terrain to 8 m. Install the supported Heightmap Unlimited JvL build on the server, restart, and keep players from leveling or raising terrain until the log shows `TerrainLimits: APPLIED`.
 - Repeated dungeon loading or distant objects flickering with VCP: check the world-start messages confirming spawn-queue and unload-hook removal.
@@ -103,4 +106,4 @@ Include the full log, game/mod versions, and reproduction steps in a report.
 
 ## Attribution
 
-Serverbound is built on [ddormer's valheim-serverside](https://github.com/ddormer/valheim-serverside) and [MistrCech's maintained fork](https://github.com/MistrCech/valheim-serverside).
+Serverbound is built on [ddormer's valheim-serverside](https://github.com/ddormer/valheim-serverside) and [MistrCech's maintained fork](https://github.com/MistrCech/valheim-serverside). The AntiSting fix is ported from MistrCech's 1.36.0 under the MIT License; see [NOTICE.md](NOTICE.md).

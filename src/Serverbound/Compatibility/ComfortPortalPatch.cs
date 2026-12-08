@@ -32,7 +32,7 @@ namespace Serverbound.Compatibility
             (MethodBase Target, Patch Hook, HarmonyPatchType Kind)? removed = null;
             try
             {
-                Guard.Build(typeof(ZNet).Assembly, ExpectedBuilds.Server);
+                Guard.GameBuild(ExpectedBuilds.Server);
                 Guard.Build(vendor, ExpectedBuilds.ComfortTweaks);
                 Type group = Guard.Type(vendor, "ComfortTweaks.ComfortTweaks+PlayerUsesPortal");
                 MethodInfo target = Guard.Method(typeof(TeleportWorldTrigger), "OnTriggerEnter", typeof(void), typeof(Collider));

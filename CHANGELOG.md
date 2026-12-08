@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased (fork)
+
+- Accepts unaudited Valheim builds with a warning instead of refusing to load. Simulation still switches off if a required Core rewrite fails, and the vanilla drift check still runs. `Compatibility / StrictGameBuild=true` restores the old refusal. Mod build checks are unchanged.
+- Adds `Fixes / AntiSting` (on by default), ported from MistrCech/valheim-serverside 1.36.0: Deathsquitos flee a player under the Anti-Sting Concoction again while the server runs them. The server reads the drink's networked glow, owned by the drinking player's game, and answers the creature's flee check from it.
+
 ## 0.1.32
 
 - Preserves ValheimCommunityPatch's unloaded-base spawn hooks when its `Patch Every Side` option is enabled, adapting only its single-reference zone check so VCP's startup audit does not disable the fix. Rejects incomplete hook registrations.

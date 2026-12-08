@@ -49,6 +49,30 @@ internal static class SimulationTests
             Guard.Build(assembly, other, actual);
             Reject(() => Guard.Build(assembly, other));
         });
+        test("game build guard warns once on unlisted builds unless strict", () =>
+        {
+            Assembly assembly = typeof(SimulationTests).Assembly;
+            string other = new string('1', 64);
+            var warnings = new List<string>();
+            Action<string> before = CompatibilityInstaller.Warning;
+            bool strict = Guard.StrictGameBuild;
+            CompatibilityInstaller.Warning = warnings.Add;
+            try
+            {
+                Guard.StrictGameBuild = false;
+                Check(!Guard.GameBuild(assembly, other), "unlisted build reported as audited");
+                Check(!Guard.GameBuild(assembly, other), "unlisted build reported as audited on repeat");
+                Check(warnings.Count == 1 && warnings[0].Contains("StrictGameBuild is off"), string.Join("\n", warnings));
+                Guard.StrictGameBuild = true;
+                Reject(() => Guard.GameBuild(assembly, other));
+                Check(warnings.Count == 1, "strict mode warned instead of rejecting");
+            }
+            finally
+            {
+                Guard.StrictGameBuild = strict;
+                CompatibilityInstaller.Warning = before;
+            }
+        });
     }
 
     internal static void Run(string lab, Action<string, Action> test)
