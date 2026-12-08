@@ -10,6 +10,7 @@
 > **Changes in this fork** (see [CHANGELOG.md](CHANGELOG.md)):
 > - Unaudited Valheim builds load with a warning instead of being refused. `[Compatibility] StrictGameBuild=true` restores the original behaviour.
 > - `[Fixes] AntiSting`: Deathsquitos flee a player under the Anti-Sting Concoction again.
+> - Works alongside Vikings for Hire, whose identical pickup fix used to make Serverbound disable itself.
 
 Serverbound moves Valheim's world and AI simulation onto the dedicated server. Players keep control of their characters and character saves.
 

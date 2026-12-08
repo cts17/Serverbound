@@ -4,6 +4,7 @@
 
 - Accepts unaudited Valheim builds with a warning instead of refusing to load. Simulation still switches off if a required Core rewrite fails, and the vanilla drift check still runs. `Compatibility / StrictGameBuild=true` restores the old refusal. Mod build checks are unchanged.
 - Adds `Fixes / AntiSting` (on by default), ported from MistrCech/valheim-serverside 1.36.0: Deathsquitos flee a player under the Anti-Sting Concoction again while the server runs them. The server reads the drink's networked glow, owned by the drinking player's game, and answers the creature's flee check from it.
+- Accepts Vikings for Hire's own null-safe rewrite of `Pickable.RPC_Pick` (`ValheimNpc.ServerPickFix`), which runs first and removed the local-player read Core replaces. Previously Core reported the method as changed and Serverbound disabled itself with that mod installed.
 
 ## 0.1.32
 

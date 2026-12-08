@@ -97,6 +97,49 @@ namespace Serverbound
 		}
 
 		/*
+			Vikings for Hire (com.valheimnpc.vikings) fixes the same crash in Pickable.RPC_Pick on its
+			own: its ServerPickFix transpiler replaces `ldsfld Player::m_localPlayer; callvirt
+			Character::GetZDOID` with `call ValheimNpc.ServerPickFix::LocalPlayerId; nop`, a helper that
+			returns ZDOID.None without a local player, as LocalPlayerZDOID does. When its transpiler runs
+			first, the pair this patch replaces is already gone. That exact replacement is accepted as
+			the rewrite, after checking that the helper is the null-safe read; anything else still
+			counts as a changed method.
+		*/
+		public static IEnumerable<CodeInstruction> NullSafePickLocalPlayer(IEnumerable<CodeInstruction> instructions, MethodBase original)
+		{
+			List<CodeInstruction> codes = instructions.Select(i => new CodeInstruction(i)).ToList();
+			if (FindLocalPlayerSites(codes).Length == 0 && ForeignPickFixSites(codes) == 1)
+			{
+				CoreVerification.Record(original, true);
+				if (!reportedForeignPickFix)
+				{
+					reportedForeignPickFix = true;
+					Plugin.logger.LogInfo($"{original.DeclaringType.Name}.{original.Name}: Vikings for Hire already made the local-player read null-safe (ValheimNpc.ServerPickFix.LocalPlayerId); keeping its rewrite.");
+				}
+				return codes;
+			}
+			return NullSafeLocalPlayer(codes, original, expected: 1);
+		}
+
+		private static bool reportedForeignPickFix;
+		private static readonly MethodInfo getZdoid = AccessTools.Method(typeof(Character), nameof(Character.GetZDOID));
+		private static readonly FieldInfo zdoidNone = AccessTools.Field(typeof(ZDOID), nameof(ZDOID.None));
+
+		internal static int ForeignPickFixSites(List<CodeInstruction> codes) =>
+			Enumerable.Range(0, codes.Count - 1).Count(i => IsForeignPickFix(codes[i]) && codes[i + 1].opcode == OpCodes.Nop && ILMatch.Plain(codes[i + 1]));
+
+		private static bool IsForeignPickFix(CodeInstruction code)
+		{
+			if (code.opcode != OpCodes.Call || !(code.operand is MethodInfo helper)) return false;
+			if (helper.Name != "LocalPlayerId" || helper.DeclaringType?.FullName != "ValheimNpc.ServerPickFix"
+				|| helper.ReturnType != typeof(ZDOID) || helper.GetParameters().Length != 0 || !helper.IsStatic) return false;
+			// The helper must read the local player, call GetZDOID on it, and fall back to ZDOID.None.
+			List<CodeInstruction> body = PatchProcessor.GetOriginalInstructions(helper);
+			return body.Any(c => c.LoadsField(localPlayer)) && body.Any(c => c.Calls(getZdoid)) && body.Any(c => c.LoadsField(zdoidNone))
+				&& body.Count(c => c.opcode == OpCodes.Call || c.opcode == OpCodes.Callvirt) <= 2;
+		}
+
+		/*
 			Valheim 1.0.16-1.0.21 reads both m_crafterID and m_crafterName from Player.m_localPlayer
 			(2 pairs, no ZNet.GetUID call). Valheim 1.0.32 reads m_crafterID from ZNet.GetUID() and
 			m_crafterName from Player.m_localPlayer.GetPlayerName() (1 ZNet.GetUID -> m_crafterID

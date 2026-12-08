@@ -543,6 +543,14 @@ internal static class CoreRegressionTests
             Check(!applied && !HasCoreHooks(), "Core reported installation success without its pickup rewrite");
         });
 
+        Case("Core accepts Vikings for Hire's identical pickup rewrite", scene =>
+        {
+            MethodInfo target = AccessTools.Method(typeof(Pickable), "RPC_Pick");
+            scene.Fixture.Patch(target, transpiler: new HarmonyMethod(typeof(CoreRegressionTests), nameof(VikingsPickFix)) { priority = Priority.First });
+            Check(PatchCore(scene.Plugin) && HasCoreHooks(), "Core rejected the foreign null-safe pickup rewrite");
+            Check(Harmony.GetPatchInfo(target)!.Transpilers.Any(p => p.owner == scene.Fixture.Id), "Core removed the foreign pickup rewrite");
+        });
+
         Case("Core withdraws authority after a later mandatory rewrite mismatch", scene =>
         {
             Check(PatchCore(scene.Plugin), "supported original Core did not install");
@@ -744,6 +752,19 @@ internal static class CoreRegressionTests
 
     private static Player? NoPlayer() => null;
 
+    // Mirrors Vikings for Hire's ValheimNpc.ServerPickFix transpiler: the pair becomes `call LocalPlayerId; nop`.
+    private static IEnumerable<CodeInstruction> VikingsPickFix(IEnumerable<CodeInstruction> input)
+    {
+        var code = input.Select(i => new CodeInstruction(i)).ToList();
+        FieldInfo local = AccessTools.Field(typeof(Player), "m_localPlayer");
+        MethodInfo getZdoid = AccessTools.Method(typeof(Character), "GetZDOID");
+        int site = code.FindIndex(i => i.LoadsField(local));
+        Check(site >= 0 && code[site + 1].Calls(getZdoid), "Vikings fixture found no original local-player pair");
+        code[site] = new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(ValheimNpc.ServerPickFix), "LocalPlayerId")).MoveLabelsFrom(code[site]);
+        code[site + 1] = new CodeInstruction(OpCodes.Nop).MoveLabelsFrom(code[site + 1]);
+        return code;
+    }
+
     private static IEnumerable<CodeInstruction> ChangeCreated(IEnumerable<CodeInstruction> input)
     {
         MethodInfo getter = AccessTools.PropertyGetter(typeof(ZDO), nameof(ZDO.Created));
@@ -888,5 +909,14 @@ internal static class CoreRegressionTests
         public bool Flush() => true;
         public string GetHostName() => "fixture";
         public void VersionMatch() { }
+    }
+}
+
+namespace ValheimNpc
+{
+    // Same shape as Vikings for Hire's helper, so ServerSafe recognizes the fixture.
+    internal static class ServerPickFix
+    {
+        internal static ZDOID LocalPlayerId() => Player.m_localPlayer != null ? Player.m_localPlayer.GetZDOID() : ZDOID.None;
     }
 }

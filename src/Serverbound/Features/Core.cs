@@ -75,7 +75,7 @@ namespace Serverbound.Features
 		{
 			static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, MethodBase __originalMethod)
 			{
-				return ServerSafe.NullSafeLocalPlayer(instructions, __originalMethod, expected: 1);
+				return ServerSafe.NullSafePickLocalPlayer(instructions, __originalMethod);
 			}
 		}
 
