@@ -1,4 +1,15 @@
-# Serverbound
+# Serverbound (unofficial fork)
+
+> **Personal use only.** This is an unofficial, modified build of Serverbound, made for a small private group of players. It is not affiliated with or endorsed by the original authors, and it is not supported by them: do not report problems with this build to them.
+>
+> **Credits.** All of the original work belongs to its authors:
+> - [Serverbound](https://github.com/TalXVI/Serverbound) by TalXVI, which this fork is based on (0.1.32).
+> - [Sarkastic.gg Dedicated Simulation](https://github.com/MistrCech/valheim-serverside) by MistrCech / Sarkastic.gg, which Serverbound is built on. The AntiSting fix is ported from its 1.36.0 under the MIT License; see [NOTICE.md](NOTICE.md).
+> - [Serverside Simulations](https://github.com/ddormer/valheim-serverside) by Darren Dormer (ddormer) and contributors, the original project.
+>
+> **Changes in this fork** (see [CHANGELOG.md](CHANGELOG.md)):
+> - Unaudited Valheim builds load with a warning instead of being refused. `[Compatibility] StrictGameBuild=true` restores the original behaviour.
+> - `[Fixes] AntiSting`: Deathsquitos flee a player under the Anti-Sting Concoction again.
 
 Serverbound moves Valheim's world and AI simulation onto the dedicated server. Players keep control of their characters and character saves.
 
