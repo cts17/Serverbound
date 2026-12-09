@@ -4,6 +4,7 @@
 
 - Accepts unaudited Valheim builds with a warning instead of refusing to load. Simulation still switches off if a required Core rewrite fails, and the vanilla drift check still runs. `Compatibility / StrictGameBuild=true` restores the old refusal. Mod build checks are unchanged.
 - Adds `Fixes / AntiSting` (on by default), ported from MistrCech/valheim-serverside 1.36.0: Deathsquitos flee a player under the Anti-Sting Concoction again while the server runs them. The server reads the drink's networked glow, owned by the drinking player's game, and answers the creature's flee check from it.
+- Adds `Ownership / PlayerOwnedContainers` (on by default): a placed chest or other storage piece near a ready player is owned by that player instead of the server, and stays with them while they remain nearby. Containers have nothing to simulate, and client mods such as AzuAutoStore only store into containers the player's own game owns. Open containers, ships, carts and tombstones are left alone.
 - Accepts Vikings for Hire's own null-safe rewrite of `Pickable.RPC_Pick` (`ValheimNpc.ServerPickFix`), which runs first and removed the local-player read Core replaces. Previously Core reported the method as changed and Serverbound disabled itself with that mod installed.
 
 ## 0.1.32

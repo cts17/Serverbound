@@ -11,6 +11,7 @@
 > - Unaudited Valheim builds load with a warning instead of being refused. `[Compatibility] StrictGameBuild=true` restores the original behaviour.
 > - `[Fixes] AntiSting`: Deathsquitos flee a player under the Anti-Sting Concoction again.
 > - Works alongside Vikings for Hire, whose identical pickup fix used to make Serverbound disable itself.
+> - `[Ownership] PlayerOwnedContainers`: chests near a player are owned by that player, so AzuAutoStore and similar mods can store into them.
 
 Serverbound moves Valheim's world and AI simulation onto the dedicated server. Players keep control of their characters and character saves.
 
@@ -100,6 +101,7 @@ Settings are local, are not synchronized, and require a restart. The generated c
 | Networking / Enabled | true | Queue and Steam send-rate settings. Each one is skipped if another mod already sets it. |
 | Networking / QueueSizeKB | 48 | Per-peer queued world data. Larger queues can increase latency. |
 | Compatibility / StrictGameBuild | false | Refuse unaudited Valheim builds. Off: warn and run. |
+| Ownership / PlayerOwnedContainers | true | Chests and other storage pieces near a player are owned by that player, for mods like AzuAutoStore. |
 | Fixes / AntiSting | true | Creatures flee a player under a drink that repels them, such as Deathsquitos and the Anti-Sting Concoction. |
 
 Serverbound leaves world sending, the send queue limit and the Steam send rate alone if another mod already changes them, and the log says which of its settings were skipped. Choose one owner for any other overlapping simulation settings.

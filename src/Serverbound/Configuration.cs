@@ -38,6 +38,7 @@ namespace Serverbound.Settings
 		public static ConfigEntry<bool> fixServerSmoke;
 		public static ConfigEntry<bool> fixHandedOverFires;
 		public static ConfigEntry<bool> fixAntiSting;
+		public static ConfigEntry<bool> playerOwnedContainers;
 
 		public static void Load(ConfigFile config)
 		{
@@ -106,6 +107,8 @@ namespace Serverbound.Settings
 				"Let fireplaces, fires and smelters make smoke on the server while a player is within 64 m of them, as they do on that player's machine. The game only makes smoke near its own local player, and a server has none, so smoke never blocked anything the server ran: a fireplace every player saw smothered kept burning fuel and lighting what touched it, a fire under a roof never choked, and a smelter, kiln or furnace with a blocked chimney kept working.");
 			fixHandedOverFires = config.Bind<bool>("Fixes", "HandedOverFires", true,
 				"Put out a fire that the server took over from a player once the piece, tree or log it burns on is gone. The game only tells the machine that lit a fire what it burns on, so a fire whose player left kept burning in mid-air on the server after its piece was destroyed.");
+			playerOwnedContainers = config.Bind<bool>("Ownership", "PlayerOwnedContainers", true,
+				"Let the player nearest a placed chest or other storage piece own it instead of the server. A container has nothing to simulate, and client mods that move items into chests, such as AzuAutoStore, only work with containers the player's own game owns, as in vanilla. Off: the server owns containers like everything else around players. Needs a restart.");
 			fixAntiSting = config.Bind<bool>("Fixes", "AntiSting", true,
 				"Let creatures flee a player who drank something that makes them flee, as the Anti-Sting Concoction does Deathsquitos. The game that runs a creature checks the player's status effects, which exist only in that player's own game, so with the server running the creatures the drink did nothing. The server sees the drink's glow, which the player's game shows to everyone for as long as the drink lasts, and answers that check from it. Works with vanilla clients.");
 		}

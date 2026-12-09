@@ -49,6 +49,21 @@ internal static class SimulationTests
             Guard.Build(assembly, other, actual);
             Reject(() => Guard.Build(assembly, other));
         });
+        test("placed containers go to a nearby ready player and stay there", () =>
+        {
+            const long server = 1, player = 2, other = 3;
+            Func<long, long, bool, bool, bool, bool, long?> owner = (current, uid, anyPlayer, ownerInArea, inUse, ready) =>
+                Serverbound.Features.Core.ZDOMan_ReleaseNearbyZDOS_Patch.ContainerOwner(current, uid, server, anyPlayer, ownerInArea, inUse, ready);
+            Check(owner(server, player, true, false, false, true) == player, "server-owned container near a player stayed with the server");
+            Check(owner(0, player, true, false, false, true) == player, "unowned container near a player was not handed over");
+            Check(owner(0, server, true, false, false, true) == null, "server pass claimed a container a player is near");
+            Check(owner(other, player, true, true, false, true) == null, "container taken from a player still nearby");
+            Check(owner(other, player, true, false, false, true) == player, "container kept by a player who left");
+            Check(owner(server, player, true, false, true, true) == null, "open container changed owner");
+            Check(owner(server, player, true, false, false, false) == null, "container handed to a joining player");
+            Check(owner(player, player, false, true, false, true) == 0, "container kept with no player nearby");
+            Check(owner(server, server, false, false, false, true) == 0, "server kept a container with no player nearby");
+        });
         test("game build guard warns once on unlisted builds unless strict", () =>
         {
             Assembly assembly = typeof(SimulationTests).Assembly;

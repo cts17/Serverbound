@@ -499,6 +499,13 @@ namespace Serverbound.Features
 
 			Original method:
 			If ZDO is no longer near the peer, release ownership. If no owner set, change ownership to said peer.
+
+			Storage containers ([Ownership] PlayerOwnedContainers): a chest has nothing to simulate, and
+			client mods such as AzuAutoStore only store into containers the player's own game owns, as in
+			vanilla, where the first player in an area owns everything there. While a player is in its
+			area, a placed container (a piece with a Container on its root: not a ship, cart or tombstone)
+			goes to the player whose area pass reaches it first instead of the server, and stays with
+			them while they remain nearby. An open container is never moved.
 		*/
 		{
 			private static readonly List<Vector2s> s_peerZones = new List<Vector2s>();
@@ -536,6 +543,8 @@ namespace Serverbound.Features
 				int peerZoneCount = s_peerZones.Count;
 
 				long serverUID = ZNet.GetUID();
+				ZNetPeer uidPeer = uid == serverUID ? null : ZNet.instance.GetPeer(uid);
+				bool uidReady = uidPeer != null && uidPeer.IsReady();
 				foreach (ZDO zdo in nearObjects)
 				{
 					if (!zdo.Persistent)
@@ -554,6 +563,14 @@ namespace Serverbound.Features
 						}
 					}
 					long zdoOwner = zdo.GetOwner();
+					if (Configuration.playerOwnedContainers.Value && IsPlacedContainer(zdo.GetPrefab()))
+					{
+						long? next = ContainerOwner(zdoOwner, uid, serverUID, anyPlayerInArea,
+							zdoOwner != 0L && zdoOwner != serverUID && __instance.IsInPeerActiveArea(position, zdoOwner),
+							zdo.GetInt(ZDOVars.s_inUse) != 0, uidReady);
+						if (next.HasValue && next.Value != zdoOwner) zdo.SetOwner(next.Value);
+						continue;
+					}
 					if (zdoOwner == uid || zdoOwner == serverUID)
 					{
 						if (!anyPlayerInArea)
@@ -567,6 +584,36 @@ namespace Serverbound.Features
 					}
 				}
 				return false;
+			}
+
+			/*
+				Who should own a placed container after this pass, or null to leave it as it is.
+				`uid` is the peer whose area is being processed (the server on its own pass);
+				`ownerInArea` is whether a player owner still has the container in their active area;
+				`uidReady` whether that peer has finished joining.
+			*/
+			internal static long? ContainerOwner(long owner, long uid, long server, bool anyPlayerInArea, bool ownerInArea, bool inUse, bool uidReady)
+			{
+				if (inUse) return null;
+				if (!anyPlayerInArea) return owner == uid || owner == server ? 0L : (long?)null;
+				bool playerOwned = owner != 0L && owner != server;
+				if (playerOwned && ownerInArea) return null;
+				// The server's own pass never claims a container while a player is near: a ready player's pass will.
+				return uid == server || !uidReady ? (long?)null : uid;
+			}
+
+			private static readonly Dictionary<int, bool> s_placedContainers = new Dictionary<int, bool>();
+
+			internal static bool IsPlacedContainer(int prefabHash)
+			{
+				if (s_placedContainers.TryGetValue(prefabHash, out bool known)) return known;
+				GameObject prefab = ZNetScene.instance ? ZNetScene.instance.GetPrefab(prefabHash) : null;
+				if (!prefab) return false;
+				bool placed = prefab.GetComponent<Container>() && prefab.GetComponent<Piece>()
+					&& !prefab.GetComponent<Ship>() && !prefab.GetComponent<Vagon>() && !prefab.GetComponent<TombStone>()
+					&& !prefab.GetComponent<Rigidbody>();
+				s_placedContainers[prefabHash] = placed;
+				return placed;
 			}
 		}
 
